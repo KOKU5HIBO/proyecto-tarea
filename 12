@@ -1,0 +1,24 @@
+"""12"""
+usuarios = [ 
+  {"user": "ana", "password": "1234"},
+  {"user": "juan", "password": "abcd"},
+  {"user": "maria", "password": "pass"}
+]
+
+
+intentos= 0
+acceso_concedido = False
+max_intentos=3
+while intentos < max_intentos and not acceso_concedido:
+    print("Intento " + str(intentos + 1) + " de " + str(max_intentos))
+    nombre = input("Ingrese su usuario: ")
+    password = input("Ingrese su contraseña: ")
+    for user in usuarios:
+        if user["user"] == nombre and user["password"] == password:
+            print(f"Bienvenido, {nombre}")
+            acceso_concedido = True
+    if not acceso_concedido:
+        print("Lo lamento, pero al parecer el usuario o la contraseña son incorrectos. Intente otra vez")
+        intentos +=1
+if not acceso_concedido:
+    print("Cuenta bloqueada. Has agotado los 3 intentos.")

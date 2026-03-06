@@ -1,0 +1,128 @@
+import requests # -> Para que yo pueda usar una librería, después de instalarla, la tengo que importar
+from google import genai
+import random # <- Me permite generar y obtener datos de manera pseudo-aleatoria
+
+
+mi_cliente = genai.Client()
+
+def obtener_respuesta_ia(prompt):
+    response = mi_cliente.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt
+    )
+    print(response.text)
+
+
+def seleccion_de_categorias(sensacion_temperatura):
+
+    if sensacion_temperatura == 'Frio':
+        return ['Beef', 'Pasta', 'Pork']
+
+    elif sensacion_temperatura == 'Templado':
+        return ['Chicken', 'Miscellaneous', 'Vegan', 'Vegetarian','Pasta']
+
+    elif sensacion_temperatura == 'Calor':
+        return ['Desserts', 'Seafood', 'Miscellaneous']
+
+
+def umbral_temperatura(temperatura):
+    limite_frio = 10
+    limite_calor = 25
+
+    if temperatura <= limite_frio:
+        return "Frio"
+
+    elif temperatura > limite_calor:
+        return "Calor"
+
+    else:
+        return "Templado"
+
+
+def calcular_temperatura(latitud, longitud): # -> Alcance de una función
+    # Hacemos una petición GET a una API pública
+    respuesta = requests.get(f"https://api.open-meteo.com/v1/forecast?latitude={latitud}&longitude={longitud}&hourly=temperature_2m,apparent_temperature,rain&forecast_days=1")
+    # Con la librería "requests" "obtén"
+
+    # Revisamos el código de estado (200 significa "todo bien")
+    # De la respuesta del sitio web, revisa su "código de estado"
+    #print(respuesta.status_code)
+
+    # Convertimos la respuesta (texto JSON) en un diccionario
+    # La información que recibimos EN FORMATO JSON la convertimos en un diccionario
+    datos = respuesta.json()  # -> Convierte la respuesta en un diccionario
+
+    # print(datos)
+
+    # print(datos['hourly']['temperature_2m'])
+
+    lista_de_temperaturas = datos['hourly']['temperature_2m']
+
+    promedio_temperatura = sum(lista_de_temperaturas) / len(lista_de_temperaturas)
+
+    print(f'La temperatura promedio de hoy fue: {round(promedio_temperatura, 2)}')
+
+    return promedio_temperatura
+
+
+temperatura = calcular_temperatura(20.5888, -100.3899) # Querétaro
+
+sensacion_temperatura = umbral_temperatura(temperatura)
+
+listas_de_categorias = seleccion_de_categorias(sensacion_temperatura)
+
+print(listas_de_categorias)
+
+id_recetas = []
+
+for categoria in listas_de_categorias:
+    recetas = requests.get(f'https://www.themealdb.com/api/json/v1/1/filter.php?c={categoria}')
+    # Convierte la información de la API en diccionario
+
+    recetas = recetas.json() # -> Convertimos la información a un diccionario
+    for receta in recetas['meals']:
+        id_recetas.append(receta['idMeal'])
+# TAREA IMPORTANTE
+# De cada receta obtenida por la categoria vamos a hacer una lista con todos sus Id (idMeal)
+# Crearse una cuenta de GMAIL (solo para aquellos que no tengan personal, la de hybridge no funcionará)
+
+#def obtener_comida_por_id(recetas):
+print('Lista con los IDs de cada comida')
+
+print(len(id_recetas))
+
+recetas_a_obtener = random.choices(id_recetas, k=2)
+# el valor K es el número de datos que vamos a obtener de manera aleatoria
+
+lista_comidas_para_la_ia = []
+
+for receta in recetas_a_obtener:
+
+    informacion_receta = requests.get(f'https://www.themealdb.com/api/json/v1/1/lookup.php?i={receta}')
+
+    informacion_para_la_ia = informacion_receta.json()
+
+    informacion_para_la_ia = informacion_para_la_ia['meals'][0]
+
+    lista_comidas_para_la_ia.append(informacion_para_la_ia)
+
+
+prompt = f''' 
+Eres un agente que se encarga de determinar la cómida que voy a preparar a través de conocer
+1.- La ciudad en la que estoy  a través de las coordenadas: {20.5888, -100.3899}
+2.- La temperatura actual: {temperatura}
+3.- Una lista de recetas que te voy a hacer llegar
+
+receta 1 {lista_comidas_para_la_ia[0]}
+receta 2 {lista_comidas_para_la_ia[1]}
+
+Solo toma en cuenta los ingredientes y la preparación que vienen en las recetas.
+Traduce los ingredientes y la preparación al español.
+No me arrojes infomación inútil, solo la información de la receta.
+La información que arrojes, hazlo ÚNICA Y EXCLUSIVAMENTE en formato JSON.
+Toma en cuenta mi ubicación y la disponibilidad de los ingredientes en la receta.
+'''
+
+print('---- IA pensando... ---')
+
+obtener_respuesta_ia(prompt)

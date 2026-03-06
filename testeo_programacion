@@ -1,0 +1,62 @@
+"""testeo_programacion"""
+
+usuarios = [
+    {"user": "cajero1", "password": "1234"}, 
+    {"user": "cajero2", "password": "5678"}
+]
+
+productos = [
+    {"sku": "001", "nombre": "Coca-Cola", "precio": 15.0},
+    {"sku": "002", "nombre": "Gansito", "precio": 20.0},
+    {"sku": "003", "nombre": "Paketaxo", "precio": 60.0}
+]
+
+def login():
+    intentos = 0
+    while intentos < 3:
+        usuarios = input("Usuarios: ")
+        password = input("Contraseña: ")
+
+        for u in usuarios:
+            if u["user"] == usuarios and u["password"] == password:
+                print("Acceso concedido")
+                return True
+            print ("Usuario o contraseña invalidos")
+            intentos +=1
+        print ("demasiados intentos.Saliendo del sistema")
+        return False
+
+def pausar():
+    input(..."")
+
+def mostrar_productos():
+    print("-----Lista de productos-----")
+    for p in productos:
+        printf(f'Sku: {p["sku"]}     
+
+def menu():
+    while True:
+          print("-----Menú principal-----")
+          print("1. Mostrar productos")
+          print("2. Registrar venta")
+          print("3. Agregar producto")
+          print("4. Eliminar producto")
+          print("5. Salir")
+          opc = input("Elija una opción: ")
+
+          if opc == "1":
+              pass
+          elif opc == "2":
+              pass
+          elif opc == "3":
+              pass
+          elif opc == "4":
+              pass
+          elif opc == "5":
+              print("Saliendo del sistema")
+              break
+          else:
+              print ("Opcion invalida")
+                
+if login() == True:
+    menu()

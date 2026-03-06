@@ -1,0 +1,9 @@
+mi_diccionario = {
+    "nombre": "Pedro",
+    "edad": 18,
+    "altura": 1.75,
+    "estudiante": True
+}
+
+for clave in mi_diccionario:
+    print(clave, ":", mi_diccionario[clave])
